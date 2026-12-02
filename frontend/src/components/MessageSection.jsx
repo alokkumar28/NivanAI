@@ -47,6 +47,7 @@ function MessageSection() {
                 role={m.role}
                 content={m.content}
                 createdAt={m.createdAt}
+                images={m.images || []}
               />
             ))}
             {isLoading && (

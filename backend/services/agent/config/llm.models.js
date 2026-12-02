@@ -1,7 +1,8 @@
 import { ChatGroq } from "@langchain/groq";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import dotenv from "dotenv"
-dotenv.config()
+import dotenv from "dotenv";
+dotenv.config();
+
 const groq = new ChatGroq({
   model: "openai/gpt-oss-120b",
 });

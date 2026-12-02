@@ -3,6 +3,12 @@ const VALID_AGENTS = ["chat", "search", "coding", "pdf", "ppt", "image"];
 
 export const routerAgent = async (state) => {
   try {
+    if (state.agent && state.agent !== "auto") {
+      return {
+        ...state,
+        agent: state.agent,
+      };
+    }
     const llm = await getModel("router");
     const prompt = `You are the Router Agent for NivanAI, a multi-agent AI platform.
 Your job is to analyze the user's query and select exactly ONE
@@ -64,7 +70,7 @@ ${state.prompt}
     const response = await llm.invoke(prompt);
     const raw = response.content.trim().toLowerCase();
     const agent = VALID_AGENTS.includes(raw) ? raw : "chat";
-    console.log(agent)
+    console.log(agent);
 
     return {
       ...state,
@@ -74,7 +80,7 @@ ${state.prompt}
     console.error("routerAgent error:", error);
     return {
       ...state,
-      agent: "chat", 
+      agent: "chat",
     };
   }
 };

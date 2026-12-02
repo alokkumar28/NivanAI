@@ -1,4 +1,13 @@
 import { useState } from "react";
+import {
+  Zap,
+  MessageSquare,
+  Code2,
+  FileText,
+  Presentation,
+  Image,
+  Search,
+} from "lucide-react";
 import { Send, Paperclip, Mic } from "lucide-react";
 import sendMessage from "../features/sendMessage";
 import { useSelector, useDispatch } from "react-redux";
@@ -13,6 +22,7 @@ import { updateConversation } from "../features/updateConversation";
 
 function ChatInput() {
   const [input, setInput] = useState("");
+  const [selectedAgent, setSelectedAgent] = useState("auto");
   const { selectedConversation } = useSelector((state) => state.conversation);
   const dispatch = useDispatch();
 
@@ -53,6 +63,7 @@ function ChatInput() {
     const payload = {
       prompt: promptText,
       conversationId: conversation?._id,
+      agent: selectedAgent.toLowerCase(),
     };
 
     const userMsg = {
@@ -68,14 +79,31 @@ function ChatInput() {
 
     // 4. Send to backend and handle AI response
     try {
+      // const data = await sendMessage(payload);
+      // console.log(data)
+      // if (data) {
+      //   const aiMsg = {
+      //     _id: Date.now().toString() + "ai",
+      //     role: "assistant",
+      //     content: data,
+      //     images: data.images || [],
+      //     createdAt: new Date().toISOString(),
+      //   };
+      //   dispatch(addMessage(aiMsg));
+      // }
       const data = await sendMessage(payload);
+
+      console.log("AI Response:", data);
+
       if (data) {
         const aiMsg = {
           _id: Date.now().toString() + "ai",
           role: "assistant",
-          content: data,
+          content: data.answer || "",
+          images: data.images || [],
           createdAt: new Date().toISOString(),
         };
+
         dispatch(addMessage(aiMsg));
       }
     } catch (error) {
@@ -92,17 +120,49 @@ function ChatInput() {
     }
   };
 
+  const agents = [
+    { id: "auto", icon: Zap, label: "Auto" },
+    { id: "chat", icon: MessageSquare, label: "Chat" },
+    { id: "coding", icon: Code2, label: "Coding" },
+    { id: "pdf", icon: FileText, label: "PDF" },
+    { id: "ppt", icon: Presentation, label: "Presentation" },
+    { id: "image", icon: Image, label: "Image" },
+    { id: "search", icon: Search, label: "Search" },
+  ];
+
   return (
     <div className="px-4 sm:px-6 pb-5 pt-2 shrink-0">
       <div className="max-w-3xl mx-auto">
-        <div className="relative bg-[#13131D] border border-[#272735] rounded-2xl focus-within:border-[#8B5CF6] focus-within:shadow-[0_0_20px_rgba(139,92,246,0.15)] transition-all">
+        <div className="relative flex flex-col bg-[#13131D] border border-[#272735] rounded-2xl focus-within:border-[#8B5CF6] focus-within:shadow-[0_0_20px_rgba(139,92,246,0.15)] transition-all">
+          {/* Agent Selector Row */}
+          <div className="flex items-center gap-1.5 px-3 pt-3 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+            {agents.map((agent) => {
+              const isActive = selectedAgent === agent.id;
+              const AgentIcon = agent.icon;
+              return (
+                <button
+                  key={agent.id}
+                  onClick={() => setSelectedAgent(agent.id)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? "bg-[#8B5CF6]/15 text-[#A78BFA] border border-[#8B5CF6]/30"
+                      : "bg-transparent text-[#9292A5] border border-transparent hover:bg-[#272735]/50 hover:text-[#F4F4F5]"
+                  }`}
+                >
+                  <AgentIcon size={14} />
+                  {agent.label}
+                </button>
+              );
+            })}
+          </div>
+
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask anything..."
             rows={1}
-            className="w-full bg-transparent text-[#F4F4F5] placeholder-[#9292A5] text-[14.5px] px-4 pt-3.5 pb-12 resize-none outline-none max-h-40 scrollbar-thin scrollbar-thumb-[#272735]"
+            className="w-full bg-transparent text-[#F4F4F5] placeholder-[#9292A5] text-[14.5px] px-4 pt-3 pb-12 resize-none outline-none max-h-40 scrollbar-thin scrollbar-thumb-[#272735]"
             style={{ minHeight: "56px" }}
           />
 

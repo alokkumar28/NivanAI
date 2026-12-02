@@ -4,7 +4,7 @@ async function sendMessage(payload) {
   try {
     const { data } = await api.post("/api/agent/chat", payload);
     console.log("AI Response from Backend:", data);
-    return data.response; 
+    return data; 
   } catch (error) {
     console.error("Error sending message:", error.response?.data || error.message);
     return null;

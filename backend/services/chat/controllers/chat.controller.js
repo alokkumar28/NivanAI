@@ -88,7 +88,7 @@ export const getConversations = async (req, res) => {
 
 export const saveMessage = async (req, res) => {
   try {
-    const { conversationId, role, content } = req.body;
+    const { conversationId, role, content , images } = req.body;
     if (!conversationId || !role || !content) {
       return res.status(400).json({
         success: false,
@@ -118,6 +118,7 @@ export const saveMessage = async (req, res) => {
       conversationId,
       role,
       content,
+      images
     });
 
     conversation.updatedAt = new Date();

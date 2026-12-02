@@ -18,7 +18,7 @@ const generateTitle = async (prompt) => {
 
 export const agent = async (req, res) => {
   try {
-    const { prompt, conversationId } = req.body;
+    const { prompt, conversationId , agent} = req.body;
 
     if (!prompt || !conversationId) {
       return res.status(400).json({
@@ -27,8 +27,10 @@ export const agent = async (req, res) => {
       });
     }
 
-    const history = await getMemory(conversationId);
+    const history = (await getMemory(conversationId)) ?? [];
     const isFirstMessage = history.length === 0;
+    // const history = await getMemory(conversationId);
+  
 
     await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
       conversationId,
@@ -38,8 +40,8 @@ export const agent = async (req, res) => {
 
     await addMessage(conversationId, "user", prompt);
 
-    const result = await graph.invoke({ prompt, conversationId });
-
+    const result = await graph.invoke({ prompt, conversationId , agent});
+    console.log(result)
     let response = result.aiResponse;
     if (Array.isArray(response)) {
       response = response.map((block) => block.text || "").join("");
@@ -57,6 +59,7 @@ export const agent = async (req, res) => {
       conversationId,
       role: "assistant",
       content: response,
+      images: result.images,
     });
 
     if (isFirstMessage) {
@@ -76,7 +79,10 @@ export const agent = async (req, res) => {
       });
     }
 
-    return res.status(200).json({ response });
+    return res.status(200).json({ 
+      answer:response ,
+      images:result.images
+    });
   } catch (error) {
     console.error("agent controller error:", error);
     return res.status(500).json({
