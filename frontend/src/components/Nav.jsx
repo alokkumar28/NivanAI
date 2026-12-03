@@ -1,8 +1,7 @@
-import { PanelRightOpen, PanelRightClose } from "lucide-react";
 import { useSelector } from "react-redux";
 import NivanIcon from "../../public/NivanIcon";
 
-function Nav({ showArtifact, onToggleArtifact }) {
+function Nav() {
   const { selectedConversation } = useSelector((state) => state.conversation);
 
   return (
@@ -29,27 +28,7 @@ function Nav({ showArtifact, onToggleArtifact }) {
         )}
       </div>
 
-      {selectedConversation && (
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <button
-            onClick={onToggleArtifact}
-            className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border transition-colors ${
-              showArtifact
-                ? "bg-[#13131D] border-[#272735] text-[#A78BFA]"
-                : "bg-transparent border-transparent text-[#9292A5] hover:bg-[#13131D] hover:text-[#A78BFA]"
-            }`}
-          >
-            {showArtifact ? (
-              <PanelRightClose size={16} />
-            ) : (
-              <PanelRightOpen size={16} />
-            )}
-            <span className="text-xs font-medium hidden sm:inline">
-              {showArtifact ? "Hide Code" : "Show Code"}
-            </span>
-          </button>
-        </div>
-      )}
+     
     </div>
   );
 }

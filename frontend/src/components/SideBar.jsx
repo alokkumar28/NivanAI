@@ -43,7 +43,7 @@ function SideBar({ collapsed, setCollapsed }) {
       }
     };
     getCon();
-  }, []);
+  }, [dispatch]);
 
   const handleCreateConversation = async () => {
     try {
@@ -84,15 +84,7 @@ function SideBar({ collapsed, setCollapsed }) {
       )}
 
       <aside
-        className={`
-          fixed top-0 left-0 z-80 h-screen
-          bg-[#09090F] border-r border-[#272735]
-          flex flex-col select-none
-          transition-all duration-300 ease-in-out
-          ${collapsed ? "lg:w-17" : "lg:w-65"}
-          w-65
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-        `}
+        className={` fixed top-0 left-0 z-80 h-screen bg-[#09090F] border-r border-[#272735] flex flex-col select-none transition-all duration-300 ease-in-out ${collapsed ? "lg:w-17" : "lg:w-65"} w-65 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         <div
           className={`flex items-center ${

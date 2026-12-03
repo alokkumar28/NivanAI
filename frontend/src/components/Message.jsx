@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Copy, ThumbsUp, ThumbsDown, Check, User, X, ExternalLink, } from "lucide-react";
+import {
+  Copy,
+  ThumbsUp,
+  ThumbsDown,
+  Check,
+  User,
+  X,
+  ExternalLink,
+} from "lucide-react";
 import Markdown from "react-markdown";
 import NivanIcon from "../../public/NivanIcon";
 import remarkGfm from "remark-gfm";
@@ -16,7 +24,12 @@ function Message({ role, content, createdAt, images = [] }) {
   if (typeof content === "string") {
     displayContent = content;
   } else if (content && typeof content === "object") {
-    displayContent = content.response || content.answer || content.text || content.message || "";
+    displayContent =
+      content.response ||
+      content.answer ||
+      content.text ||
+      content.message ||
+      "";
   }
 
   const handleCopy = async () => {
@@ -61,12 +74,12 @@ function Message({ role, content, createdAt, images = [] }) {
                 <p className="text-xs text-[#9292A5] mb-2">
                   {images.length} images found
                 </p>
-                <div className="grid grid-cols-2 gap-2 w-full max-w-[380px]">
+                <div className="grid grid-cols-2 gap-2 w-full max-w-95">
                   {images.map((image, index) => (
                     <button
                       key={`${image}-${index}`}
                       onClick={() => setSelectedImage(image)}
-                      className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-xl border border-[#272735] bg-[#13131D] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
+                      className="group relative aspect-4/3 w-full min-w-0 overflow-hidden rounded-xl border border-[#272735] bg-[#13131D] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
                     >
                       <img
                         src={image}
@@ -89,7 +102,7 @@ function Message({ role, content, createdAt, images = [] }) {
             )}
             {displayContent && (
               <div
-                className={`w-full py-3 px-4 rounded-2xl text-[15px] sm:text-[16px] leading-7 break-words overflow-hidden ${isUser ? "bg-[#29213F] text-[#F4F4F5] rounded-tr-md border border-[#8B5CF6]/20" : "bg-transparent border-none text-[#F4F4F5]"}`}
+                className={`w-full py-3 px-4 rounded-2xl text-[15px] sm:text-[16px] leading-7 wrap-break-word overflow-hidden ${isUser ? "bg-[#29213F] text-[#F4F4F5] rounded-tr-md border border-[#8B5CF6]/20" : "bg-transparent border-none text-[#F4F4F5]"}`}
               >
                 <Markdown
                   remarkPlugins={[remarkGfm]}
@@ -115,7 +128,7 @@ function Message({ role, content, createdAt, images = [] }) {
                       </h4>
                     ),
                     p: ({ children }) => (
-                      <p className="mb-3 leading-7 text-[#E4E4EB] whitespace-pre-wrap break-words">
+                      <p className="mb-3 leading-7 text-[#E4E4EB] whitespace-pre-wrap wrap-break-word">
                         {children}
                       </p>
                     ),
@@ -130,7 +143,9 @@ function Message({ role, content, createdAt, images = [] }) {
                       </ol>
                     ),
                     li: ({ children }) => (
-                      <li className="pl-1 leading-7 break-words">{children}</li>
+                      <li className="pl-1 leading-7 wrap-break-word">
+                        {children}
+                      </li>
                     ),
                     a: ({ href, children }) => (
                       <a
@@ -158,7 +173,7 @@ function Message({ role, content, createdAt, images = [] }) {
                     code: ({ className, children }) => {
                       if (!className)
                         return (
-                          <code className="rounded-md bg-[#272735] px-1.5 py-0.5 font-mono text-[0.9em] text-[#C4B5FD] break-words">
+                          <code className="rounded-md bg-[#272735] px-1.5 py-0.5 font-mono text-[0.9em] text-[#C4B5FD] wrap-break-word">
                             {children}
                           </code>
                         );
@@ -233,7 +248,7 @@ function Message({ role, content, createdAt, images = [] }) {
                     },
                     table: ({ children }) => (
                       <div className="w-full overflow-x-auto my-4 rounded-lg border border-[#383849]">
-                        <table className="w-full min-w-[500px] border-collapse text-sm text-left">
+                        <table className="w-full min-w-125 border-collapse text-sm text-left">
                           {children}
                         </table>
                       </div>

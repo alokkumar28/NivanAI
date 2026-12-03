@@ -4,6 +4,7 @@ const messageSlice = createSlice({
   name: "message",
   initialState: {
     messages: [],
+    artifacts: [],
     isLoading: false,
   },
   reducers: {
@@ -13,11 +14,14 @@ const messageSlice = createSlice({
     addMessage: (state, action) => {
       state.messages.push(action.payload);
     },
+    setArtifacts:(state , action)=>{
+      state.artifacts=action.payload
+    },
     setLoading: (state, action) => { 
       state.isLoading = action.payload;
     }
   },
 });
 
-export const { setMessages, addMessage, setLoading } = messageSlice.actions;
+export const { setMessages, addMessage, setArtifacts ,setLoading } = messageSlice.actions;
 export default messageSlice.reducer;

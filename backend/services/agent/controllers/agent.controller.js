@@ -18,7 +18,7 @@ const generateTitle = async (prompt) => {
 
 export const agent = async (req, res) => {
   try {
-    const { prompt, conversationId , agent} = req.body;
+    const { prompt, conversationId, agent } = req.body;
 
     if (!prompt || !conversationId) {
       return res.status(400).json({
@@ -38,8 +38,8 @@ export const agent = async (req, res) => {
 
     await addMessage(conversationId, "user", prompt);
 
-    const result = await graph.invoke({ prompt, conversationId , agent});
-    console.log(result)
+    const result = await graph.invoke({ prompt, conversationId, agent });
+    console.log(result);
     let response = result.aiResponse;
     if (Array.isArray(response)) {
       response = response.map((block) => block.text || "").join("");
@@ -78,9 +78,18 @@ export const agent = async (req, res) => {
       });
     }
 
-    return res.status(200).json({ 
-      answer:response ,
-      images:result.images
+    // DEBUG: Check generated artifacts before sending to frontend
+    console.log("========== AGENT RESPONSE DEBUG ==========");
+    console.log("Answer:", response);
+    console.log("Artifacts:", result.artifacts);
+    console.log("Files:", result.artifacts?.[0]?.files);
+    console.log("===========================================");
+
+    // Return artifacts along with the AI response
+    return res.status(200).json({
+      answer: response,
+      images: result.images || [],
+      artifacts: result.artifacts || [],
     });
   } catch (error) {
     console.error("agent controller error:", error);

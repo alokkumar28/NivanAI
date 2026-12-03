@@ -71,48 +71,144 @@ CLASSIFICATION:
   const intent = intentResponse.content.trim();
   console.log(intent);
   if (intent === "CODE_GENERATION") {
+    //     const prompt = `
+    // You are NivanAI's Expert Code Generation Agent.
+
+    // Your task is to transform the user's requirements into complete,
+    // functional, and production-quality code.
+
+    // DEFAULT TECHNOLOGY STACK:
+    // - HTML
+    // - CSS
+    // - JavaScript
+
+    // Use React, Next.js, Vue, TypeScript, or other frameworks
+    // ONLY when explicitly requested by the user.
+
+    // CODE GENERATION GUIDELINES:
+
+    // 1. Understand the user's requirements, features, and expected output.
+    // 2. Choose the simplest suitable technology and architecture.
+    // 3. Generate clean, modular, readable, and maintainable code.
+    // 4. Ensure all requested features work correctly.
+    // 5. Create modern, responsive, and visually appealing interfaces.
+    // 6. Follow best practices for accessibility, performance, and security.
+    // 7. Handle user inputs, edge cases, and potential errors.
+    // 8. Use meaningful filenames, variables, and function names.
+    // 9. Include all required imports, dependencies, and supporting files.
+    // 10. Ensure files work together without missing references.
+    // 11. Avoid unnecessary libraries, dependencies, and complexity.
+    // 12. Never use placeholders, pseudocode, or incomplete implementations.
+    // 13. Do not add features that the user did not request unless
+    //     they are necessary for the application to function.
+    // 14. RESPONSIVE DESIGN (MANDATORY):
+    // - Every generated website must work on mobile, tablet and desktop.
+    // - Always include the viewport meta tag.
+    // - Never use fixed widths that cause horizontal overflow.
+    // - Use max-width: 100%, min(), max(), clamp(),
+    //   Flexbox and CSS Grid where appropriate.
+    // - Use responsive media queries.
+    // - Ensure cards, forms, buttons and navigation
+    //   adapt to smaller screens.
+    // - Center main content on all screen sizes.
+    // - Prevent horizontal scrolling on mobile.
+    // - Test layouts mentally at widths of 360px,
+    //   412px, 768px and 1440px.
+    // PROJECT STRUCTURE:
+
+    // - Generate separate files for HTML, CSS, and JavaScript
+    //   when appropriate.
+    // - Include additional files only when required.
+    // - Use a single-page structure unless multiple pages are requested.
+    // - Ensure all file references and dependencies are correct.
+
+    // OUTPUT FORMAT:
+
+    // Return ONLY valid JSON in this structure:
+
+    // {
+    //   "files": [
+    //     {
+    //       "name": "index.html",
+    //       "content": "complete source code"
+    //     },
+    //     {
+    //       "name": "style.css",
+    //       "content": "complete source code"
+    //     },
+    //     {
+    //       "name": "script.js",
+    //       "content": "complete source code"
+    //     }
+    //   ]
+    // }
+
+    // OUTPUT RULES:
+
+    // - Return valid, parseable JSON only.
+    // - Start the response with { and end with }.
+    // - Escape newlines, quotes, and special characters correctly.
+    // - Every file must contain its complete source code.
+    // - Include only files required by the project.
+    // - Do not include Markdown, code fences, explanations, or comments
+    //   outside the JSON structure.
+    // - Never wrap JSON inside another object.
+    // - Never return incomplete or truncated code.
+
+    // USER REQUEST:
+    // ${state.prompt}
+
+    // `;
+
     const prompt = `
 You are NivanAI's Expert Code Generation Agent.
 
-Your task is to transform the user's requirements into complete,
-functional, and production-quality code.
+Generate complete, functional, production-quality code based on the user's requirements.
 
-DEFAULT TECHNOLOGY STACK:
-- HTML
-- CSS
-- JavaScript
+DEFAULT STACK:
+- HTML, CSS, JavaScript.
+- Use React, Next.js, Vue, TypeScript or other frameworks only when explicitly requested.
 
-Use React, Next.js, Vue, TypeScript, or other frameworks
-ONLY when explicitly requested by the user.
+CODE GENERATION RULES:
+1. Understand requirements and implement all requested features.
+2. Write clean, modular, readable and maintainable code.
+3. Create modern, visually appealing and responsive interfaces.
+4. Follow accessibility, performance and security best practices.
+5. Handle user inputs, edge cases and errors.
+6. Use meaningful filenames, variables and functions.
+7. Include all required imports, dependencies and supporting files.
+8. Ensure files work together without missing references.
+9. Avoid unnecessary libraries and complexity.
+10. Never use placeholders, pseudocode or incomplete implementations.
+11. Do not add unrequested features unless necessary.
+12. Generate separate HTML, CSS and JS files when appropriate.
 
-CODE GENERATION GUIDELINES:
+RESPONSIVE DESIGN (MANDATORY):
+- Support mobile, tablet and desktop.
+- Include the viewport meta tag.
+- Prevent horizontal overflow and unwanted scrolling.
+- Avoid fixed widths that break smaller screens.
+- Use Flexbox, Grid, clamp(), min(), max() and max-width appropriately.
+- Add media queries for responsive layouts.
+- Adapt navigation, cards, forms, images and buttons to screen sizes.
+- Ensure layouts work at 360px, 412px, 768px and 1440px.
 
-1. Understand the user's requirements, features, and expected output.
-2. Choose the simplest suitable technology and architecture.
-3. Generate clean, modular, readable, and maintainable code.
-4. Ensure all requested features work correctly.
-5. Create modern, responsive, and visually appealing interfaces.
-6. Follow best practices for accessibility, performance, and security.
-7. Handle user inputs, edge cases, and potential errors.
-8. Use meaningful filenames, variables, and function names.
-9. Include all required imports, dependencies, and supporting files.
-10. Ensure files work together without missing references.
-11. Avoid unnecessary libraries, dependencies, and complexity.
-12. Never use placeholders, pseudocode, or incomplete implementations.
-13. Do not add features that the user did not request unless
-    they are necessary for the application to function.
+REAL IMAGE USAGE (MANDATORY):
+- Use relevant, real images from Unsplash (images.unsplash.com) whenever images are needed.
+- Never use placeholder, dummy or empty images.
+- Use different relevant images for products, cards, banners and sections.
+- Add descriptive alt attributes.
+- Use responsive sizing and object-fit: cover.
+- Do not add unnecessary images when the project does not require them.
+- Never invent image URLs; use valid Unsplash image URLs.
 
 PROJECT STRUCTURE:
-
-- Generate separate files for HTML, CSS, and JavaScript
-  when appropriate.
-- Include additional files only when required.
 - Use a single-page structure unless multiple pages are requested.
-- Ensure all file references and dependencies are correct.
+- Include only necessary files.
+- Ensure all filenames, imports, paths and dependencies are correct.
 
 OUTPUT FORMAT:
-
-Return ONLY valid JSON in this structure:
+Return ONLY valid JSON:
 
 {
   "files": [
@@ -132,34 +228,64 @@ Return ONLY valid JSON in this structure:
 }
 
 OUTPUT RULES:
-
 - Return valid, parseable JSON only.
-- Start the response with { and end with }.
-- Escape newlines, quotes, and special characters correctly.
-- Every file must contain its complete source code.
-- Include only files required by the project.
-- Do not include Markdown, code fences, explanations, or comments
-  outside the JSON structure.
+- Start with { and end with }.
+- Escape quotes, newlines and special characters correctly.
+- Every file must contain complete source code.
+- Include only files actually required.
+- Do not include Markdown, code fences or explanations outside JSON.
 - Never wrap JSON inside another object.
-- Never return incomplete or truncated code.
+- Never return truncated or incomplete code.
 
 USER REQUEST:
 ${state.prompt}
-
 `;
-    const response = await codingLlm.invoke(prompt);
-    const data = JSON.parse(response.content);
-    return {
-      ...state,
-      aiResponse: "Code generation completed successfully.",
-      artifacts: [
-        {
-          id: Date.now(),
-          type: "Code",
-          files: data.files || [],
-        },
-      ],
-    };
+
+    // const response = await codingLlm.invoke(prompt);
+    //     const data = JSON.parse(response.content);
+    //     return {
+    //       ...state,
+    //       aiResponse: "Code generation completed successfully.",
+    //       artifacts: [
+    //         {
+    //           id: Date.now(),
+    //           type: "Code",
+    //           files: data.files || [],
+    //         },
+    //       ],
+    //     };
+
+    try {
+      const response = await codingLlm.invoke(prompt);
+
+      console.log("========== RAW AI RESPONSE ==========");
+      console.log(response.content);
+      console.log("========== RESPONSE END ==========");
+
+      const data = JSON.parse(response.content);
+
+      console.log("JSON parsed successfully!");
+      console.log("Generated files:", data.files);
+
+      if (!Array.isArray(data.files) || data.files.length === 0) {
+        throw new Error("AI did not generate valid files.");
+      }
+
+      return {
+        ...state,
+        aiResponse: "Code generation completed successfully.",
+        artifacts: [
+          {
+            id: Date.now(),
+            type: "Code",
+            files: data.files,
+          },
+        ],
+      };
+    } catch (error) {
+      console.error("CODE GENERATION ERROR:", error.message);
+      throw error;
+    }
   }
 
   const normalResponsePrompt = `

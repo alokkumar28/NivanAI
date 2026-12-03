@@ -17,7 +17,7 @@ import {
   setConversationTitle,
   setSelectedConversation,
 } from "../redux/conversationSlice";
-import { addMessage, setLoading } from "../redux/messageSlice";
+import { addMessage, setLoading, setArtifacts } from "../redux/messageSlice";
 import { updateConversation } from "../features/updateConversation";
 
 function ChatInput() {
@@ -79,21 +79,8 @@ function ChatInput() {
 
     // 4. Send to backend and handle AI response
     try {
-      // const data = await sendMessage(payload);
-      // console.log(data)
-      // if (data) {
-      //   const aiMsg = {
-      //     _id: Date.now().toString() + "ai",
-      //     role: "assistant",
-      //     content: data,
-      //     images: data.images || [],
-      //     createdAt: new Date().toISOString(),
-      //   };
-      //   dispatch(addMessage(aiMsg));
-      // }
       const data = await sendMessage(payload);
-
-      console.log("AI Response:", data);
+      console.log("Complete API Response:", data);
 
       if (data) {
         const aiMsg = {
@@ -103,8 +90,10 @@ function ChatInput() {
           images: data.images || [],
           createdAt: new Date().toISOString(),
         };
-
         dispatch(addMessage(aiMsg));
+        //Store generated artifacts in Redux
+        dispatch(setArtifacts(data.artifacts || []));
+        console.log("Artifacts successfully dispatched to Redux:",data.artifacts || [],);
       }
     } catch (error) {
       console.error("Error sending message:", error);
