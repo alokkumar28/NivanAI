@@ -29,8 +29,6 @@ export const agent = async (req, res) => {
 
     const history = (await getMemory(conversationId)) ?? [];
     const isFirstMessage = history.length === 0;
-    // const history = await getMemory(conversationId);
-  
 
     await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
       conversationId,
@@ -60,6 +58,7 @@ export const agent = async (req, res) => {
       role: "assistant",
       content: response,
       images: result.images,
+      artifacts: result?.artifacts,
     });
 
     if (isFirstMessage) {
