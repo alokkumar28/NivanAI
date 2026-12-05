@@ -9,7 +9,7 @@ const groq = new ChatGroq({
 });
 
 const gemini = new ChatGoogleGenerativeAI({
-  model: "gemini-2.5-pro",
+  model: "gemini-3.8-flash",
 });
 
 const openRouter = new ChatOpenRouter({
@@ -39,7 +39,7 @@ export const getModel = async (agent) => {
       return gemini;
       break;
     case "image":
-      return gemini;
+      return groq;
       break;
     default:
       return groq;

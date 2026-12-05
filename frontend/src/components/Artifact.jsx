@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -14,35 +14,31 @@ import { Editor } from "@monaco-editor/react";
 
 function Artifact() {
   const { artifacts = [] } = useSelector((state) => state.message);
+  const artifact = artifacts?.[0] || null;
+
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tab, setTab] = useState("code");
   const [activeFile, setActiveFile] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [prevArtifactId, setPrevArtifactId] = useState(artifact?.id);
 
-  // Safely get the current artifact and its files.
-  const artifact = artifacts?.[0] || null;
   const files = Array.isArray(artifact?.files) ? artifact.files : [];
-  const file = files[activeFile] || null;
 
-  // Reset active file when generated artifact changes.
-  if (artifact?.id !== prevArtifactId) {
-    setPrevArtifactId(artifact?.id);
-    setActiveFile(0);
-    setTab("code");
-    setCopied(false);
-  }
+  const safeActiveFile =
+    activeFile >= 0 && activeFile < files.length ? activeFile : 0;
 
-  // Keep active file index valid.
-  useEffect(() => {
-    if (activeFile >= files.length) setActiveFile(0);
-  }, [files.length, activeFile]);
+  const file = files[safeActiveFile] || null;
 
   // Find HTML, CSS and JS files for preview.
-  const htmlFile = files.find((f) =>f.name?.toLowerCase().endsWith(".html"),)?.content;
-  const cssFile = files.find((f) =>f.name?.toLowerCase().endsWith(".css"),)?.content;
-  const jsFile = files.find((f) =>f.name?.toLowerCase().endsWith(".js"),)?.content;
+  const htmlFile = files.find((f) =>
+    f.name?.toLowerCase().endsWith(".html"),
+  )?.content;
+  const cssFile = files.find((f) =>
+    f.name?.toLowerCase().endsWith(".css"),
+  )?.content;
+  const jsFile = files.find((f) =>
+    f.name?.toLowerCase().endsWith(".js"),
+  )?.content;
   const canPreview = Boolean(htmlFile);
 
   const previewDoc = `
@@ -221,10 +217,10 @@ function Artifact() {
                 setActiveFile(index);
                 setCopied(false);
               }}
-              className={`px-4 py-3 text-[11px] font-medium whitespace-nowrap border-r border-[#272735] relative transition-colors ${activeFile === index ? "bg-[#13131D] text-[#A78BFA]" : "text-[#9292A5] hover:text-[#F4F4F5] hover:bg-[#13131D]"}`}
+              className={`px-4 py-3 text-[11px] font-medium whitespace-nowrap border-r border-[#272735] relative transition-colors ${safeActiveFile === index ? "bg-[#13131D] text-[#A78BFA]" : "text-[#9292A5] hover:text-[#F4F4F5] hover:bg-[#13131D]"}`}
             >
               {item.name}
-              {activeFile === index && (
+              {safeActiveFile === index && (
                 <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#8B5CF6] rounded-t-full" />
               )}
             </button>

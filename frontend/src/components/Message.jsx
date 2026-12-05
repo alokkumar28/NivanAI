@@ -269,12 +269,19 @@ function Message({ role, content, createdAt, images = [] }) {
                       </td>
                     ),
                     hr: () => <hr className="border-[#383849] my-5" />,
+
                     img: ({ src, alt }) => (
                       <img
                         src={src}
-                        alt={alt || "Markdown image"}
+                        alt={alt || "Generated Image"}
                         loading="lazy"
-                        className="max-w-full h-auto rounded-xl my-4 border border-[#383849]"
+                        onClick={() => setSelectedImage(src)}
+                        className="w-full max-w-2xl h-auto rounded-xl my-4 border border-[#383849] object-contain cursor-zoom-in hover:opacity-90 transition duration-200"
+                        onError={(e) => {
+                          console.error("Image loading failed:", src);
+                          e.currentTarget.alt =
+                            "Unable to load generated image";
+                        }}
                       />
                     ),
                   }}
