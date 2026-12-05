@@ -117,7 +117,7 @@ ${state.prompt}
 
     return {
       ...state,
-      aiResponse: `# 🖼️ Image Generated Successfully
+      aiResponse: `## 🖼️ Image Generated Successfully
 
 ![Generated Image](${downloadUrl})
 
@@ -129,7 +129,7 @@ ${state.prompt}
     console.error("Image Generation Error:", error);
     return {
       ...state,
-      aiResponse: `# ❌ Image Generation Failed
+      aiResponse: `## ❌ Image Generation Failed
       Something went wrong while generating your image.
       Please try again.`,
     };

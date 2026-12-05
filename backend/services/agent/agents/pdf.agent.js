@@ -158,7 +158,7 @@ ${state.prompt}
     const downloadUrl = await getFromS3(fileName, 60 * 24 * 60);
     return {
       ...state,
-      aiResponse: `# 📄 PDF Generated Successfully
+      aiResponse: `## 📄 PDF Generated Successfully
 
 **${data.title}**
 
@@ -172,7 +172,7 @@ ${data.subtitle}
     console.error("PDF AGENT ERROR:", error);
     return {
       ...state,
-      aiResponse: `# ❌ PDF Generation Failed
+      aiResponse: `## PDF Generation Failed
 
 Something went wrong while generating your PDF.
 

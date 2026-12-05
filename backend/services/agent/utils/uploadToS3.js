@@ -12,3 +12,4 @@ export const uploadToS3 = async (fileName, buffer, contentType) => {
   );
   return fileName;
 };
+
