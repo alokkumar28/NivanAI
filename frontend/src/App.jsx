@@ -10,7 +10,9 @@ function App() {
     const getUser = async () => {
       try {
         const data = await getCurrentUser();
-        dispatch(setUserdata(data));
+        if (data?.success && data?.user) {
+          dispatch(setUserdata(data.user));
+        }
       } catch (err) {
         console.error("Failed to fetch current user:", err);
       }

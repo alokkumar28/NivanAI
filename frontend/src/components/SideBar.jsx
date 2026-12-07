@@ -22,9 +22,11 @@ import {
 import { createConversation } from "../features/createConversation";
 import { logOut } from "../features/logOut";
 import { setUserdata } from "../redux/userSlice";
+import Billing from "./Billing";
 
 function SideBar({ collapsed, setCollapsed }) {
   const { userData } = useSelector((state) => state.user);
+  console.log("Sidebar User Data:", userData);
   const { conversations, selectedConversation } = useSelector(
     (state) => state.conversation,
   );
@@ -32,6 +34,7 @@ function SideBar({ collapsed, setCollapsed }) {
   console.log(selectedConversation);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [showBilling, setShowBilling] = useState(false);
 
   useEffect(() => {
     const getCon = async () => {
@@ -63,7 +66,11 @@ function SideBar({ collapsed, setCollapsed }) {
     setMobileOpen(false);
   };
 
-  const credits = 1240;
+  const credits = userData?.credits ?? 0;
+  const handleOpenBilling = () => {
+    setShowBilling(true);
+    setMobileOpen(false);
+  };
 
   return (
     <>
@@ -222,10 +229,11 @@ function SideBar({ collapsed, setCollapsed }) {
 
         <div className="border-t border-[#272735] p-2 shrink-0">
           <div
-            className={`w-full flex items-center ${
-              collapsed ? "lg:flex-col lg:gap-3 lg:py-2" : "justify-between"
-            } group rounded-lg hover:bg-[#13131D] p-1.5 transition-colors cursor-pointer`}
+            className={`w-full flex items-center gap-3 ${
+              collapsed ? "lg:flex-col lg:gap-4 lg:py-2" : "justify-between"
+            } group rounded-lg p-1.5 transition-colors`}
           >
+            {/* User Profile */}
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-full shrink-0 bg-[#272735] flex items-center justify-center overflow-hidden border border-[#3f3f52]">
                 {userData?.avatar && !imageError ? (
@@ -239,61 +247,72 @@ function SideBar({ collapsed, setCollapsed }) {
                   <User size={16} className="text-[#9292A5]" />
                 )}
               </div>
+
               {!collapsed && (
                 <div className="flex-1 text-left min-w-0">
                   <p className="text-[13.5px] font-medium text-[#F4F4F5] truncate">
                     {userData?.name || "User"}
                   </p>
                   <p className="text-[11px] text-[#9292A5] truncate">
-                    Free plan
+                    {userData?.plan || "free"} plan
                   </p>
                 </div>
               )}
             </div>
 
-            {!collapsed ? (
-              <div className="flex items-center gap-1.5 shrink-0">
-                <div
-                  className="flex items-center gap-1 bg-[#272735]/50 px-2 py-1 rounded-md border border-[#3f3f52]/50"
-                  title="Credits Left"
-                >
-                  <Coins size={13} className="text-[#A78BFA]" />
+            {/* Credits, Settings and Logout */}
+            <div
+              className={`flex items-center gap-1.5 shrink-0 ${
+                collapsed ? "lg:flex-col lg:gap-3" : "justify-between"
+              }`}
+            >
+              {/* Credits */}
+              <button
+                onClick={handleOpenBilling}
+                className="flex items-center gap-1 bg-[#272735]/50 px-2 py-1 rounded-md border border-[#3f3f52]/50"
+                title="Credits Left"
+              >
+                <Coins size={13} className="text-yellow-400" />
+
+                {!collapsed && (
                   <span className="text-[11px] font-semibold text-[#F4F4F5]">
                     {credits}
                   </span>
-                </div>
+                )}
+              </button>
 
-                <button
-                  className="p-1.5 rounded-md hover:bg-[#272735] text-[#9292A5] hover:text-[#A78BFA] transition-colors"
-                  title="Settings"
-                >
-                  <Settings size={15} />
-                </button>
+              {/* Settings */}
+              <button
+                type="button"
+                className="w-8 h-8 shrink-0 flex items-center justify-center rounded-md hover:bg-[#272735] text-[#9292A5] hover:text-[#A78BFA] transition-colors"
+                title="Settings"
+                aria-label="Settings"
+              >
+                <Settings size={15} />
+              </button>
 
-                <button
-                  className="p-1.5 rounded-md hover:bg-[#272735] text-[#9292A5] hover:text-red-400 transition-colors"
-                  title="Log out"
-                  onClick={() => {
-                    logOut();
-                    dispatch(setUserdata(null));
-                  }}
-                >
-                  <LogOut size={15} />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-center w-full">
-                <div
-                  className="flex items-center gap-1 bg-[#272735]/50 px-2 py-1 rounded-md border border-[#3f3f52]/50"
-                  title="Credits Left"
-                >
-                  <Coins size={13} className="text-[#A78BFA]" />
-                </div>
-              </div>
-            )}
+              {/* Logout */}
+              <button
+                type="button"
+                className="w-8 h-8 shrink-0 flex items-center justify-center rounded-md hover:bg-[#272735] text-[#9292A5] hover:text-red-400 transition-colors"
+                title="Log out"
+                aria-label="Log out"
+                onClick={() => {
+                  logOut();
+                  dispatch(setUserdata(null));
+                }}
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
           </div>
         </div>
       </aside>
+
+      <Billing
+      open={showBilling}
+      onClose={()=>setShowBilling(false)}
+      ></Billing>
     </>
   );
 }

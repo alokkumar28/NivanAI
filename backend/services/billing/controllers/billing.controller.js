@@ -2,6 +2,7 @@ import axios from "axios";
 import { PLANS } from "../config/plans.js";
 import razorpay from "../config/razorpay.js";
 import Payment from "../models/payment.model.js";
+import crypto from "crypto";
 
 export const createOrder = async (req, res) => {
   try {
@@ -51,7 +52,7 @@ export const createOrder = async (req, res) => {
   }
 };
 
-export const verifyPayment = async () => {
+export const verifyPayment = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
       req.body;
@@ -60,6 +61,13 @@ export const verifyPayment = async () => {
       return res.status(400).json({
         success: false,
         message: "Missing payment details",
+      });
+    }
+    if (!process.env.RAZORPAY_KEY_SECRET) {
+      console.error("RAZORPAY_KEY_SECRET is missing in Billing Service");
+      return res.status(500).json({
+        success: false,
+        message: "Payment configuration error",
       });
     }
     const generateSignature = crypto
@@ -87,11 +95,12 @@ export const verifyPayment = async () => {
     payment.paymentId = razorpay_payment_id;
     await payment.save();
 
-    await axios.post(`${process.env.AUTH_SERVICE}/update-plan`, {
+    const data = await axios.post(`${process.env.AUTH_SERVICE}/update-plan`, {
       userId: payment.userId,
       plan: payment.plan,
       credits: payment.credits,
     });
+    console.log(data);
 
     return res.status(200).json({
       success: true,
