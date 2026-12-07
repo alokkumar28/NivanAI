@@ -1,4 +1,5 @@
 import { getModel } from "../config/llm.models.js";
+import { deductCredit } from "../utils/deductCredit.js";
 
 export const codingAgent = async (state) => {
   const codingLlm = await getModel("coding");
@@ -71,95 +72,6 @@ CLASSIFICATION:
   const intent = intentResponse.content.trim();
   console.log(intent);
   if (intent === "CODE_GENERATION") {
-    //     const prompt = `
-    // You are NivanAI's Expert Code Generation Agent.
-
-    // Your task is to transform the user's requirements into complete,
-    // functional, and production-quality code.
-
-    // DEFAULT TECHNOLOGY STACK:
-    // - HTML
-    // - CSS
-    // - JavaScript
-
-    // Use React, Next.js, Vue, TypeScript, or other frameworks
-    // ONLY when explicitly requested by the user.
-
-    // CODE GENERATION GUIDELINES:
-
-    // 1. Understand the user's requirements, features, and expected output.
-    // 2. Choose the simplest suitable technology and architecture.
-    // 3. Generate clean, modular, readable, and maintainable code.
-    // 4. Ensure all requested features work correctly.
-    // 5. Create modern, responsive, and visually appealing interfaces.
-    // 6. Follow best practices for accessibility, performance, and security.
-    // 7. Handle user inputs, edge cases, and potential errors.
-    // 8. Use meaningful filenames, variables, and function names.
-    // 9. Include all required imports, dependencies, and supporting files.
-    // 10. Ensure files work together without missing references.
-    // 11. Avoid unnecessary libraries, dependencies, and complexity.
-    // 12. Never use placeholders, pseudocode, or incomplete implementations.
-    // 13. Do not add features that the user did not request unless
-    //     they are necessary for the application to function.
-    // 14. RESPONSIVE DESIGN (MANDATORY):
-    // - Every generated website must work on mobile, tablet and desktop.
-    // - Always include the viewport meta tag.
-    // - Never use fixed widths that cause horizontal overflow.
-    // - Use max-width: 100%, min(), max(), clamp(),
-    //   Flexbox and CSS Grid where appropriate.
-    // - Use responsive media queries.
-    // - Ensure cards, forms, buttons and navigation
-    //   adapt to smaller screens.
-    // - Center main content on all screen sizes.
-    // - Prevent horizontal scrolling on mobile.
-    // - Test layouts mentally at widths of 360px,
-    //   412px, 768px and 1440px.
-    // PROJECT STRUCTURE:
-
-    // - Generate separate files for HTML, CSS, and JavaScript
-    //   when appropriate.
-    // - Include additional files only when required.
-    // - Use a single-page structure unless multiple pages are requested.
-    // - Ensure all file references and dependencies are correct.
-
-    // OUTPUT FORMAT:
-
-    // Return ONLY valid JSON in this structure:
-
-    // {
-    //   "files": [
-    //     {
-    //       "name": "index.html",
-    //       "content": "complete source code"
-    //     },
-    //     {
-    //       "name": "style.css",
-    //       "content": "complete source code"
-    //     },
-    //     {
-    //       "name": "script.js",
-    //       "content": "complete source code"
-    //     }
-    //   ]
-    // }
-
-    // OUTPUT RULES:
-
-    // - Return valid, parseable JSON only.
-    // - Start the response with { and end with }.
-    // - Escape newlines, quotes, and special characters correctly.
-    // - Every file must contain its complete source code.
-    // - Include only files required by the project.
-    // - Do not include Markdown, code fences, explanations, or comments
-    //   outside the JSON structure.
-    // - Never wrap JSON inside another object.
-    // - Never return incomplete or truncated code.
-
-    // USER REQUEST:
-    // ${state.prompt}
-
-    // `;
-
     const prompt = `
 You are NivanAI's Expert Code Generation Agent.
 
@@ -240,24 +152,9 @@ OUTPUT RULES:
 USER REQUEST:
 ${state.prompt}
 `;
-
-    // const response = await codingLlm.invoke(prompt);
-    //     const data = JSON.parse(response.content);
-    //     return {
-    //       ...state,
-    //       aiResponse: "Code generation completed successfully.",
-    //       artifacts: [
-    //         {
-    //           id: Date.now(),
-    //           type: "Code",
-    //           files: data.files || [],
-    //         },
-    //       ],
-    //     };
-
     try {
       const response = await codingLlm.invoke(prompt);
-
+      await deductCredit(state.userId, "coding");
       console.log("========== RAW AI RESPONSE ==========");
       console.log(response.content);
       console.log("========== RESPONSE END ==========");
@@ -354,7 +251,7 @@ ${state.prompt}
 `;
 
   const normalResponse = await codingLlm.invoke(normalResponsePrompt);
-
+  await deductCredit(state.userId, "coding");
   return {
     ...state,
     aiResponse: normalResponse.content,

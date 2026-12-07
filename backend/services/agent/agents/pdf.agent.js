@@ -1,4 +1,5 @@
 import { getModel } from "../config/llm.models.js";
+import { deductCredit } from "../utils/deductCredit.js";
 import { generatePdf } from "../utils/generatePdf.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
@@ -151,6 +152,7 @@ Follow this exact JSON structure:
 ${state.prompt}
 `;
     const response = await llm.invoke(prompt);
+    await deductCredit(state.userId, "pdf");
     const data = JSON.parse(response.content);
     const pdfBuffer = await generatePdf(data);
     const fileName = `pdf-${Date.now()}.pdf`;

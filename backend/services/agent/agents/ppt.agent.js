@@ -1,4 +1,5 @@
 import { getModel } from "../config/llm.models.js";
+import { deductCredit } from "../utils/deductCredit.js";
 import { generatePpt } from "../utils/generatePpt.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
@@ -65,7 +66,7 @@ ${state.prompt}
 `;
 
     const response = await llm.invoke(pptSystemPrompt);
-
+    await deductCredit(state.userId, "ppt");
     let content = response.content;
     const data = JSON.parse(content);
 

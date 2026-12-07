@@ -2,6 +2,7 @@ import axios from "axios";
 import { getModel } from "../config/llm.models.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getFromS3 } from "../utils/getFromS3.js";
+import { deductCredit } from "../utils/deductCredit.js";
 
 export const imageAgent = async (state) => {
   try {
@@ -90,11 +91,6 @@ ${state.prompt}
     const res = await llm.invoke(systemPrompt);
     const prompt = res.content.trim();
 
-    // const imageGenerationUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`;
-    // const imageResponse = await axios.get(imageGenerationUrl, {
-    //   responseType: "arrayBuffer",
-    // });
-
     const imageGenerationUrl = `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}`;
 
     const imageResponse = await axios.get(imageGenerationUrl, {
@@ -108,6 +104,8 @@ ${state.prompt}
       },
       responseType: "arraybuffer",
     });
+    
+    await deductCredit(state.userId, "image");
 
     const buffer = Buffer.from(imageResponse.data);
     const fileName = `image-${Date.now()}.png`;

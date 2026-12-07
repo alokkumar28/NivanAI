@@ -19,7 +19,7 @@ const generateTitle = async (prompt) => {
 export const agent = async (req, res) => {
   try {
     const { prompt, conversationId, agent } = req.body;
-
+    const userId = req.headers["x-user-id"]
     if (!prompt || !conversationId) {
       return res.status(400).json({
         success: false,
@@ -38,7 +38,7 @@ export const agent = async (req, res) => {
 
     await addMessage(conversationId, "user", prompt);
 
-    const result = await graph.invoke({ prompt, conversationId, agent });
+    const result = await graph.invoke({ prompt, conversationId, agent , userId });
     console.log(result);
     let response = result.aiResponse;
     if (Array.isArray(response)) {

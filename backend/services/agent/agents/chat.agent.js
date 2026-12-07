@@ -5,13 +5,15 @@ import {
 } from "@langchain/core/messages";
 import { getModel } from "../config/llm.models.js";
 import { getMemory } from "../config/memory.js";
+import { deductCredit } from "../utils/deductCredit.js";
 
 export const chatAgent = async (state) => {
-  const llm = await getModel("chat");
-  const history = (await getMemory(state.conversationId)) ?? [];
+  try {
+    const llm = await getModel("chat");
+    const history = (await getMemory(state.conversationId)) ?? [];
 
-  const searchContext = state.searchResults
-    ? `
+    const searchContext = state.searchResults
+      ? `
 WEB SEARCH CONTEXT:
 
 You have been provided with web search results to help answer the user's query.
@@ -54,9 +56,9 @@ WEB SEARCH RESULTS:
 
 ${JSON.stringify(state.searchResults, null, 2)}
 `
-    : "";
+      : "";
 
-  const systemPrompt = `
+    const systemPrompt = `
 You are NivanAI, an intelligent, helpful, and reliable AI assistant.
 
 Your responsibilities:
@@ -134,22 +136,28 @@ ${searchContext}
 
 `;
 
-  const messages = [new SystemMessage(systemPrompt)];
+    const messages = [new SystemMessage(systemPrompt)];
 
-  history.forEach((msg) => {
-    if (msg.role == "user") {
-      messages.push(new HumanMessage(msg.content));
-    }
-    if (msg.role == "assistant") {
-      messages.push(new AIMessage(msg.content));
-    }
-  });
+    history.forEach((msg) => {
+      if (msg.role == "user") {
+        messages.push(new HumanMessage(msg.content));
+      }
+      if (msg.role == "assistant") {
+        messages.push(new AIMessage(msg.content));
+      }
+    });
 
-  messages.push(new HumanMessage(state.prompt));
-  const response = await llm.invoke(messages);
-
-  return {
-    ...state,
-    aiResponse: response.content || "I'm sorry, I couldn't process that.",
-  };
+    messages.push(new HumanMessage(state.prompt));
+    const response = await llm.invoke(messages);
+    await deductCredit(state.userId, "chat");
+    return {
+      ...state,
+      aiResponse: response.content || "I'm sorry, I couldn't process that.",
+    };
+  } catch (error) {
+    return {
+      ...state,
+      aiResponse: "I'm sorry, I couldn't process that.",
+    };
+  }
 };

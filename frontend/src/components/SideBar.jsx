@@ -3,7 +3,6 @@ import {
   Plus,
   MessageSquare,
   PanelLeftClose,
-  Settings,
   User,
   MoreHorizontal,
   X,
@@ -66,11 +65,13 @@ function SideBar({ collapsed, setCollapsed }) {
     setMobileOpen(false);
   };
 
-  const credits = userData?.credits ?? 0;
   const handleOpenBilling = () => {
     setShowBilling(true);
     setMobileOpen(false);
   };
+  const currentPlan =
+    (userData?.plan || "free").charAt(0).toUpperCase() +
+    (userData?.plan || "free").slice(1);
 
   return (
     <>
@@ -254,13 +255,13 @@ function SideBar({ collapsed, setCollapsed }) {
                     {userData?.name || "User"}
                   </p>
                   <p className="text-[11px] text-[#9292A5] truncate">
-                    {userData?.plan || "free"} plan
+                    {currentPlan}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Credits, Settings and Logout */}
+            {/* Credits and Logout */}
             <div
               className={`flex items-center gap-1.5 shrink-0 ${
                 collapsed ? "lg:flex-col lg:gap-3" : "justify-between"
@@ -273,22 +274,6 @@ function SideBar({ collapsed, setCollapsed }) {
                 title="Credits Left"
               >
                 <Coins size={13} className="text-yellow-400" />
-
-                {!collapsed && (
-                  <span className="text-[11px] font-semibold text-[#F4F4F5]">
-                    {credits}
-                  </span>
-                )}
-              </button>
-
-              {/* Settings */}
-              <button
-                type="button"
-                className="w-8 h-8 shrink-0 flex items-center justify-center rounded-md hover:bg-[#272735] text-[#9292A5] hover:text-[#A78BFA] transition-colors"
-                title="Settings"
-                aria-label="Settings"
-              >
-                <Settings size={15} />
               </button>
 
               {/* Logout */}
@@ -310,8 +295,8 @@ function SideBar({ collapsed, setCollapsed }) {
       </aside>
 
       <Billing
-      open={showBilling}
-      onClose={()=>setShowBilling(false)}
+        open={showBilling}
+        onClose={() => setShowBilling(false)}
       ></Billing>
     </>
   );
