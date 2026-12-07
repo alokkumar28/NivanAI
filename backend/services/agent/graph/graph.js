@@ -7,6 +7,8 @@ import { pdfAgent } from "../agents/pdf.agent.js";
 import { pptAgent } from "../agents/ppt.agent.js";
 import { imageAgent } from "../agents/image.agent.js";
 import { searchAgent } from "../agents/search.agent.js";
+import { imageAnalyzer } from "../agents/imageAnalyzer.agent.js";
+import { pdfRag } from "../agents/pdfRag.agent.js"; 
 
 const workflow = new StateGraph(agentState);
 
@@ -17,6 +19,8 @@ workflow.addNode("coding" , codingAgent);
 workflow.addNode("pdf" , pdfAgent);
 workflow.addNode("ppt" , pptAgent);
 workflow.addNode("image" , imageAgent);
+workflow.addNode("pdfRag" , pdfRag)
+workflow.addNode("imageAnalyzer" , imageAnalyzer)
 
 workflow.addEdge("__start__" , "router")
 workflow.addConditionalEdges("router" ,(state)=>{
@@ -39,6 +43,12 @@ workflow.addConditionalEdges("router" ,(state)=>{
         case "image":
             return "image";
             break;
+        case "pdfRag":
+            return "pdfRag";
+            break;
+        case "imageAnalyzer":
+            return "imageAnalyzer";
+            break;
         default:
             return "chat";
             break;
@@ -49,7 +59,9 @@ workflow.addConditionalEdges("router" ,(state)=>{
     coding:"coding",
     pdf:"pdf",
     ppt:"ppt",
-    image:"image"
+    image:"image",
+    pdfRag:"pdfRag",
+    imageAnalyzer:"imageAnalyzer"
 } )
 
 workflow.addEdge("search" , "chat");
@@ -58,5 +70,7 @@ workflow.addEdge("coding", "__end__");
 workflow.addEdge("pdf", "__end__");
 workflow.addEdge("ppt", "__end__");
 workflow.addEdge("image", "__end__");
+workflow.addEdge("pdfRag", "__end__");
+workflow.addEdge("imageAnalyzer", "__end__");
 
 export const graph = workflow.compile()

@@ -33,12 +33,18 @@ export const getModel = async (agent) => {
       return groq;
       break;
     case "pdf":
-      return gemini;
+      return groq;
       break;
     case "ppt":
-      return gemini;
+      return groq;
       break;
     case "image":
+      return groq;
+      break;
+    case "imageAnalyzer":
+      return groq;
+      break;
+    case "pdfRag":
       return groq;
       break;
     default:
@@ -46,3 +52,4 @@ export const getModel = async (agent) => {
       break;
   }
 };
+

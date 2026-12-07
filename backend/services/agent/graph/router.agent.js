@@ -3,12 +3,28 @@ const VALID_AGENTS = ["chat", "search", "coding", "pdf", "ppt", "image"];
 
 export const routerAgent = async (state) => {
   try {
+    // 1. Check uploaded PDF
+    if (state.file?.mimetype === "application/pdf") {
+      return {
+        ...state,
+        agent: "pdfRag",
+      };
+    }
+    // 2. Check uploaded image
+    if (state.file?.mimetype?.startsWith("image/")) {
+      return {
+        ...state,
+        agent: "imageAnalyzer",
+      };
+    }
+    // 3. Check manually selected agent
     if (state.agent && state.agent !== "auto") {
       return {
         ...state,
         agent: state.agent,
       };
     }
+    
     const llm = await getModel("router");
     const prompt = `You are the Router Agent for NivanAI, a multi-agent AI platform.
 Your job is to analyze the user's query and select exactly ONE
@@ -66,7 +82,9 @@ quotation marks, Markdown, or additional text.
 User Query:
 ${state.prompt}
 `;
-
+    console.log("From router agent.")
+    console.log("File received by Router:", state.file);
+    console.log("File MIME Type:", state.file?.mimetype);
     const response = await llm.invoke(prompt);
     const raw = response.content.trim().toLowerCase();
     const agent = VALID_AGENTS.includes(raw) ? raw : "chat";
