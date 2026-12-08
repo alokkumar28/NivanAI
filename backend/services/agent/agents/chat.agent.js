@@ -6,9 +6,11 @@ import {
 import { getModel } from "../config/llm.models.js";
 import { getMemory } from "../config/memory.js";
 import { deductCredit } from "../utils/deductCredit.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const chatAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, "chat");
     const llm = await getModel("chat");
     const history = (await getMemory(state.conversationId)) ?? [];
 
@@ -152,12 +154,12 @@ ${searchContext}
     await deductCredit(state.userId, "chat");
     return {
       ...state,
-      aiResponse: response.content || "I'm sorry, I couldn't process that.",
+      aiResponse: response.content || "Something went wrong. Please try again in a moment.",
     };
   } catch (error) {
     return {
       ...state,
-      aiResponse: "I'm sorry, I couldn't process that.",
+      aiResponse: error?.data?.message || "Something went wrong. Please try again in a moment.",
     };
   }
 };

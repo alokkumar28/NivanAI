@@ -3,9 +3,11 @@ import { getModel } from "../config/llm.models.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { deductCredit } from "../utils/deductCredit.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const imageAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId , "image")
     const llm = await getModel("image");
     const systemPrompt = `
         You are an expert AI Image Prompt Engineer specializing in creating highly detailed, creative, and professional prompts for AI image generation models.
@@ -127,7 +129,7 @@ ${state.prompt}
     console.error("Image Generation Error:", error);
     return {
       ...state,
-      aiResponse: `## ❌ Image Generation Failed
+      aiResponse: error?.data?.message || `## Image Generation Failed
       Something went wrong while generating your image.
       Please try again.`,
     };

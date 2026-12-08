@@ -16,7 +16,7 @@ const generateTitle = async (prompt) => {
   }
 };
 
-export const agent = async (req, res) => {
+export const agent = async (req, res , next) => {
   try {
     const { prompt, conversationId, agent } = req.body;
     const file = req.file || null;
@@ -103,6 +103,7 @@ export const agent = async (req, res) => {
     });
   } catch (error) {
     console.error("agent controller error:", error);
+    next(error);
     return res.status(500).json({
       success: false,
       message: "Failed to process request",

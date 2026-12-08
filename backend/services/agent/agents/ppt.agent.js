@@ -1,3 +1,4 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llm.models.js";
 import { deductCredit } from "../utils/deductCredit.js";
 import { generatePpt } from "../utils/generatePpt.js";
@@ -6,6 +7,7 @@ import { uploadToS3 } from "../utils/uploadToS3.js";
 
 export const pptAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId , "ppt")
     const llm = await getModel("ppt");
 
     const pptSystemPrompt = `
@@ -98,7 +100,7 @@ ${state.prompt}
     console.error("PPT Agent Error:", error);
     return {
       ...state,
-      aiResponse: "## Failed to generate presentation. Please try again.",
+      aiResponse: error?.data?.message || "## Failed to generate presentation. Please try again.",
     };
   }
 };

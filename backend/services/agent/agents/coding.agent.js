@@ -1,10 +1,13 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llm.models.js";
 import { deductCredit } from "../utils/deductCredit.js";
 
 export const codingAgent = async (state) => {
-  const codingLlm = await getModel("coding");
-  const intentLlm = await getModel("intent");
-  const intentResponse = await intentLlm.invoke(`
+  try {
+    await checkAgentLimit(state.userId , "coding")
+    const codingLlm = await getModel("coding");
+    const intentLlm = await getModel("intent");
+    const intentResponse = await intentLlm.invoke(`
 Analyze the user's request and identify its primary intent.
 Classify it into EXACTLY ONE of the following categories:
 
@@ -69,10 +72,10 @@ ${state.prompt}
 CLASSIFICATION:
 `);
 
-  const intent = intentResponse.content.trim();
-  console.log(intent);
-  if (intent === "CODE_GENERATION") {
-    const prompt = `
+    const intent = intentResponse.content.trim();
+    console.log(intent);
+    if (intent === "CODE_GENERATION") {
+      const prompt = `
 You are NivanAI's Expert Code Generation Agent.
 
 Generate complete, functional, production-quality code based on the user's requirements.
@@ -152,40 +155,40 @@ OUTPUT RULES:
 USER REQUEST:
 ${state.prompt}
 `;
-    try {
-      const response = await codingLlm.invoke(prompt);
-      await deductCredit(state.userId, "coding");
-      console.log("========== RAW AI RESPONSE ==========");
-      console.log(response.content);
-      console.log("========== RESPONSE END ==========");
+      try {
+        const response = await codingLlm.invoke(prompt);
+        await deductCredit(state.userId, "coding");
+        console.log("========== RAW AI RESPONSE ==========");
+        console.log(response.content);
+        console.log("========== RESPONSE END ==========");
 
-      const data = JSON.parse(response.content);
+        const data = JSON.parse(response.content);
 
-      console.log("JSON parsed successfully!");
-      console.log("Generated files:", data.files);
+        console.log("JSON parsed successfully!");
+        console.log("Generated files:", data.files);
 
-      if (!Array.isArray(data.files) || data.files.length === 0) {
-        throw new Error("AI did not generate valid files.");
+        if (!Array.isArray(data.files) || data.files.length === 0) {
+          throw new Error("AI did not generate valid files.");
+        }
+
+        return {
+          ...state,
+          aiResponse: "Code generation completed successfully.",
+          artifacts: [
+            {
+              id: Date.now(),
+              type: "Code",
+              files: data.files,
+            },
+          ],
+        };
+      } catch (error) {
+        console.error("CODE GENERATION ERROR:", error.message);
+        throw error;
       }
-
-      return {
-        ...state,
-        aiResponse: "Code generation completed successfully.",
-        artifacts: [
-          {
-            id: Date.now(),
-            type: "Code",
-            files: data.files,
-          },
-        ],
-      };
-    } catch (error) {
-      console.error("CODE GENERATION ERROR:", error.message);
-      throw error;
     }
-  }
 
-  const normalResponsePrompt = `
+    const normalResponsePrompt = `
 You are NivanAI's Expert Programming Assistant.
 
 Your task is to help users understand, analyze, debug, review,
@@ -250,11 +253,18 @@ USER REQUEST:
 ${state.prompt}
 `;
 
-  const normalResponse = await codingLlm.invoke(normalResponsePrompt);
-  await deductCredit(state.userId, "coding");
-  return {
-    ...state,
-    aiResponse: normalResponse.content,
-    artifacts: [],
-  };
+    const normalResponse = await codingLlm.invoke(normalResponsePrompt);
+    await deductCredit(state.userId, "coding");
+    return {
+      ...state,
+      aiResponse: normalResponse.content,
+      artifacts: [],
+    };
+  } catch (error) {
+    return {
+      ...state,
+      aiResponse: error?.data?.message || "Code generation failed try again later",
+      artifacts: [],
+    };
+  }
 };

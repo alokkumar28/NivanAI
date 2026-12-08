@@ -2,9 +2,11 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getModel } from "../config/llm.models.js";
 import fs from "fs/promises";
 import { deductCredit } from "../utils/deductCredit.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const imageAnalyzer = async (state) => {
   try {
+    await checkAgentLimit(state.userId , "image")
     const llm = await getModel("imageAnalyzer");
 
     // Read image and convert it into Base64
@@ -107,7 +109,7 @@ Base your response on visible evidence and never assume missing details.
   // CHANGED: Return the actual error message
   return {
     ...state,
-    aiResponse: errorMessage,
+    aiResponse: error?.data?.message || errorMessage,
   };
 } finally {
     if (state.file?.path) {

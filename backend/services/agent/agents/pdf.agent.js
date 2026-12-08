@@ -1,3 +1,4 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llm.models.js";
 import { deductCredit } from "../utils/deductCredit.js";
 import { generatePdf } from "../utils/generatePdf.js";
@@ -6,6 +7,7 @@ import { uploadToS3 } from "../utils/uploadToS3.js";
 
 export const pdfAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId , "pdf")
     const llm = await getModel("pdf");
 
     const prompt = `
@@ -174,7 +176,7 @@ ${data.subtitle}
     console.error("PDF AGENT ERROR:", error);
     return {
       ...state,
-      aiResponse: `## PDF Generation Failed
+      aiResponse: error?.data?.message || `## PDF Generation Failed
 
 Something went wrong while generating your PDF.
 

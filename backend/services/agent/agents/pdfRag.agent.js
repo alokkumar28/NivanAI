@@ -5,9 +5,11 @@ import { vectorStore } from "../utils/vectorDb.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getModel } from "../config/llm.models.js";
 import { deductCredit } from "../utils/deductCredit.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const pdfRag = async (state) => {
   try {
+    await checkAgentLimit(state.userId , "pdf")
     // 1. Read uploaded PDF
     const buffer = fs.readFileSync(state.file.path);
     // 2. Extract text from PDF
@@ -87,7 +89,7 @@ ${state.prompt}
     console.error("PDF RAG Error:", error);
     return {
       ...state,
-      aiResponse: "Unable to process the uploaded PDF.",
+      aiResponse: error?.data?.message || "Unable to process the uploaded PDF.",
     };
   } finally {
     // 9. Delete uploaded PDF after processing

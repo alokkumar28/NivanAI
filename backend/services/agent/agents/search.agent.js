@@ -1,8 +1,10 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { searchTool } from "../config/tavily.js";
 import { deductCredit } from "../utils/deductCredit.js";
 
 export const searchAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId , "search")
     const results = await searchTool.invoke({
       query: state.prompt,
     });
