@@ -80,7 +80,7 @@ function SideBar({ collapsed, setCollapsed }) {
         className="lg:hidden fixed top-3 left-3 z-60 p-2 rounded-lg bg-[#13131D] border border-[#272735] text-[#9292A5] hover:text-[#A78BFA] transition-colors"
         aria-label="Open sidebar"
       >
-        <Menu size={20} />
+        <Menu size={14} />
       </button>
 
       {mobileOpen && (

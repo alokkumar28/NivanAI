@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Conversation from "../models/conversation.model.js";
 import Message from "../models/message.model.js";
 
@@ -12,6 +13,10 @@ export const createConversation = async (req, res) => {
     }
     const conversation = await Conversation.create({
       userId,
+    });
+    console.log("CREATED CONVERSATION:", {
+      id: conversation._id.toString(),
+      userId: conversation.userId,
     });
     return res.status(201).json({
       conversation,
@@ -38,7 +43,7 @@ export const updateConversation = async (req, res) => {
     }
 
     const conversation = await Conversation.findByIdAndUpdate(id, {
-      title
+      title,
     });
 
     if (!conversation) {
@@ -88,7 +93,7 @@ export const getConversations = async (req, res) => {
 
 export const saveMessage = async (req, res) => {
   try {
-    const { conversationId, role, content , images , artifacts } = req.body;
+    const { conversationId, role, content, images, artifacts } = req.body;
     if (!conversationId || !role || !content) {
       return res.status(400).json({
         success: false,
@@ -102,11 +107,12 @@ export const saveMessage = async (req, res) => {
         message: "role must be either 'user' or 'assistant'",
       });
     }
-
+    console.log("SAVE MESSAGE RECEIVED ID:", conversationId);
+    console.log("CHAT SERVICE DATABASE:", mongoose.connection.name);
     const conversation = await Conversation.findOne({
       _id: conversationId,
     });
-
+    console.log("FOUND CONVERSATION:", conversation?._id || null);
     if (!conversation) {
       return res.status(404).json({
         success: false,

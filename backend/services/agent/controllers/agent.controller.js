@@ -16,7 +16,7 @@ const generateTitle = async (prompt) => {
   }
 };
 
-export const agent = async (req, res , next) => {
+export const agent = async (req, res, next) => {
   try {
     const { prompt, conversationId, agent } = req.body;
     const file = req.file || null;
@@ -38,7 +38,7 @@ export const agent = async (req, res , next) => {
     });
 
     await addMessage(conversationId, "user", prompt);
-    console.log("From Agent Controller")
+    console.log("From Agent Controller");
     console.log("Uploaded File:", req.file);
     console.log("Prompt:", req.body.prompt);
     console.log("Selected Agent:", req.body.agent);
@@ -62,6 +62,8 @@ export const agent = async (req, res , next) => {
       });
     }
 
+    console.log("AGENT RECEIVED CONVERSATION ID:", conversationId);
+    console.log("CHAT SERVICE URL:", process.env.CHAT_SERVICE);
     await addMessage(conversationId, "assistant", response);
     await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
       conversationId,

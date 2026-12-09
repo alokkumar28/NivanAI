@@ -6,8 +6,6 @@ import {
   Code2,
   Copy,
   Eye,
-  PanelRightClose,
-  PanelRightOpen,
   X,
 } from "lucide-react";
 import { Editor } from "@monaco-editor/react";
@@ -16,7 +14,7 @@ function Artifact() {
   const { artifacts = [] } = useSelector((state) => state.message);
   const artifact = artifacts?.[0] || null;
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tab, setTab] = useState("code");
   const [activeFile, setActiveFile] = useState(0);
@@ -24,8 +22,7 @@ function Artifact() {
 
   const files = Array.isArray(artifact?.files) ? artifact.files : [];
 
-  const safeActiveFile =
-    activeFile >= 0 && activeFile < files.length ? activeFile : 0;
+  const safeActiveFile = activeFile >= 0 && activeFile < files.length ? activeFile : 0;
 
   const file = files[safeActiveFile] || null;
 
@@ -144,15 +141,16 @@ function Artifact() {
     <div className="flex flex-col h-full min-h-0 bg-[#09090F]">
       {/* ================= HEADER ================= */}
       <div className="h-14 px-3 sm:px-4 border-b border-[#272735] flex items-center gap-2 shrink-0">
-        {/* Desktop collapse button */}
+        {/* Desktop close button */}
         <button
           onClick={() => setCollapsed(true)}
-          className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg text-[#9292A5] hover:text-[#A78BFA] hover:bg-[#13131D] transition-colors shrink-0"
-          title="Collapse Artifact"
-          aria-label="Collapse Artifact"
+          className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg text-[#9292A5] hover:text-red-400 hover:bg-[#21131A] transition-colors shrink-0"
+          title="Close Artifact"
+          aria-label="Close Artifact"
         >
-          <PanelRightClose size={17} />
+          <X size={18} />
         </button>
+
 
         <button
           onClick={() => setMobileOpen(false)}
@@ -311,25 +309,28 @@ function Artifact() {
         </div>
       </motion.aside>
 
-      {/* ==============DESKTOP REOPEN BUTTON============ */}
+
+      {/* ============== DESKTOP REOPEN BUTTON ============== */}
       <AnimatePresence>
         {collapsed && (
           <motion.button
-            initial={{ opacity: 0, x: 15 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 15 }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
             onClick={() => setCollapsed(false)}
-            className="hidden lg:flex fixed right-3 top-1/2 -translate-y-1/2 z-40 items-center justify-center w-10 h-11 rounded-xl bg-[#13131D] border border-[#272735] text-[#A78BFA] hover:bg-[#8B5CF6]/15 hover:border-[#8B5CF6]/50 shadow-xl transition-colors"
-            title="Open Artifact"
-            aria-label="Open Artifact"
+            className="hidden lg:flex fixed top-2 right-4 z-50 items-center gap-2 px-3 py-2 rounded-lg bg-[#13131D] border border-[#272735] text-[#C4B5FD] hover:bg-[#211B32] hover:border-[#8B5CF6] shadow-xl transition-all"
+            title="View Code"
+            aria-label="View Code"
           >
-            <PanelRightOpen size={18} />
+            <Code2 size={17} className="text-[#A78BFA]" />
+            <span className="text-sm font-medium">View Code</span>
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* ===========MOBILE REOPEN BUTTON============= */}
+
+      {/* =========== MOBILE REOPEN BUTTON =========== */}
       <AnimatePresence>
         {!mobileOpen && (
           <motion.button
@@ -337,14 +338,16 @@ function Artifact() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 15 }}
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden fixed right-4 bottom-45 z-40 flex items-center gap-2 px-4 py-3 rounded-xl bg-[#13131D] border border-[#8B5CF6]/40 text-[#A78BFA] shadow-[0_0_20px_rgba(139,92,246,0.2)] hover:bg-[#8B5CF6]/15 transition-all"
-            title="Open Artifact"
+            className="lg:hidden fixed right-4 bottom-45 z-40 flex items-center gap-2 px-4 py-3 rounded-xl bg-[#13131D] border border-[#272735] text-[#C4B5FD] shadow-[0_0_20px_rgba(139,92,246,0.2)] hover:bg-[#211B32] hover:border-[#8B5CF6] transition-all"
+            title="View Code"
+            aria-label="View Code"
           >
-            <PanelRightOpen size={17} />
-            <span className="text-xs font-medium">Artifact</span>
+            <Code2 size={17} className="text-[#A78BFA]" />
+            <span className="text-xs font-medium">View Code</span>
           </motion.button>
         )}
       </AnimatePresence>
+
 
       {/* ==========MOBILE ARTIFACT OVERLAY========== */}
       <AnimatePresence>

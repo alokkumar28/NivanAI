@@ -22,13 +22,17 @@ function Nav() {
         ) : (
           <>
             <h1 className="text-sm font-medium truncate text-[#F4F4F5]">
-              {selectedConversation?.title || "New Chat"}
+              {selectedConversation?.title
+                ? selectedConversation.title.length > 25
+                  ? `${selectedConversation.title.slice(0, 25)}...`
+                  : selectedConversation.title
+                : "New Chat"}
             </h1>
           </>
         )}
       </div>
 
-     
+
     </div>
   );
 }
