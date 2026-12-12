@@ -1,0 +1,67 @@
+
+# Dependencies
+node_modules
+**/node_modules
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Git files
+.git
+.gitignore
+.gitattributes
+
+# Logs
+*.log
+logs
+**/logs
+
+# Build files
+dist
+build
+**/dist
+**/build
+.next
+out
+
+# Cache
+.cache
+.parcel-cache
+.npm
+.yarn
+**/.cache
+
+# Temporary files
+tmp
+temp
+*.tmp
+*.bak
+*.swp
+
+# Coverage and testing
+coverage
+.nyc_output
+
+# IDE and editor files
+.vscode
+.idea
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Documentation
+README.md
+LICENSE
+
+# Docker files
+.dockerignore
+Dockerfile
+
+

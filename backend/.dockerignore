@@ -1,0 +1,22 @@
+# Dependencies
+node_modules
+
+# Environment variables and secrets
+.env
+
+# Git files
+.git
+.gitignore
+
+# IDE and editor files
+.vscode
+
+# Documentation
+README.md
+LICENSE
+
+# Docker files
+.dockerignore
+Dockerfile
+
+
