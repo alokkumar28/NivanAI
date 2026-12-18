@@ -35,7 +35,5 @@ Thumbs.db
 *.temp
 
 # Secret Keys
-serviceAccountKey.json
-**/serviceAccountKey.json
 .env
 *.pem
